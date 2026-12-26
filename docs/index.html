@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>院内連絡ツール</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d181c);--ink:light-dark(#14252b,#eaf2f3);--sub:light-dark(#53666d,#a3b6bb);--line:light-dark(#d9e1e2,#2a3b41);--main:light-dark(#0b5c70,#0b5c70);--mainink:light-dark(#0b5c70,#7fd0e2);--soft:light-dark(#e4f1f2,#16303a);--ng:light-dark(#c23a17,#ff9a7c);--ngbg:light-dark(#ffece5,#40211a);--chat:light-dark(#c9dfe0,#122a31);--bub:light-dark(#fff,#22363d);--card:light-dark(#fff,#13232a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:6px 14px;border-radius:10px}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+header{background:var(--main);color:#fff;padding:10px 16px 12px}
+header div{max-width:1240px;margin:auto}
+h1{font-size:18px;line-height:1.3;margin:0;font-weight:900}
+header p{margin:0 0 8px;font-size:13px}
+.seg[hidden]{display:none!important}.seg{display:flex;gap:4px;background:#07414f;border-radius:12px;padding:4px}
+.seg button{flex:1;color:#fff;padding:4px 6px;font-size:14px;font-weight:700}
+.seg [aria-pressed=true]{background:#fff;color:#0b5c70}
+#body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+#tool{display:flex;flex-direction:column;min-height:0}
+#page{flex:1;overflow-y:auto;padding:16px 16px 32px}
+#page>*{max-width:640px;margin-inline:auto}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border-radius:0;font-size:14px;font-weight:700;color:var(--sub);min-height:54px;padding:4px;border-top:3px solid transparent}
+nav [aria-current=page]{color:var(--mainink);border-color:var(--mainink)}
+h2{font-size:24px;line-height:1.3;margin:4px auto 6px;font-weight:900}
+h3{font-size:17px;margin:26px auto 8px;font-weight:900}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:14px}
+.me{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:16px}
+.me span:not(.av){flex:1;font-weight:700}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px}
+.item{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.item h4{margin:2px 0 4px;font-size:17px;line-height:1.4}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--soft);color:var(--mainink);border-radius:6px;padding:1px 8px;margin-right:4px}
+.ng{background:var(--ngbg);color:var(--ng)}
+.go{background:var(--main);color:#fff;font-weight:700;width:100%;min-height:50px}
+.go:disabled{opacity:.45;cursor:default}
+.li{border:1.5px solid var(--mainink);color:var(--mainink);font-weight:700}
+.done{color:var(--mainink);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row>div{flex:1;line-height:1.4}.row small{color:var(--sub);font-size:13px;display:block}
+.bar{height:10px;border-radius:5px;background:var(--ngbg);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--mainink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips button{border:1.5px solid var(--line);font-weight:700;font-size:15px}
+.chips [aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--main)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px}
+textarea{min-height:110px}
+input[type=checkbox]{width:26px;min-height:26px;height:26px;accent-color:#0b5c70;flex:none;margin:0}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:500}
+.msg{background:var(--soft);border-radius:12px;padding:12px 14px;white-space:pre-wrap;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 2px;text-align:center;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--sub)}td:first-child,th:first-child{text-align:left;line-height:1.35}td small{display:block;color:var(--sub);font-size:13px}
+.x{color:var(--ng);font-weight:900;background:var(--ngbg)}.t{font-weight:900;color:var(--ng)}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;font-weight:700;font-size:15px;width:max-content;max-width:88vw}
+#toast:empty{display:none}
+#busy{position:fixed;inset:0;background:#0003;display:grid;place-items:center;z-index:5}#busy b{background:var(--bg);padding:14px 22px;border-radius:12px}#busy[hidden]{display:none}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+</style></head><body>
+<header><div><h1 style="margin-bottom:6px">院内連絡ツール</h1><div class="seg" id="seg" hidden></div></div></header>
+<div id="body"><section id="tool"><main id="page"></main><nav id="nav"></nav></section></div>
+<div id="toast" role="status"></div><div id="busy"><b>読み込んでいます</b></div>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>{
+const CFG={liff:'__LIFF_ID__',api:'https://script.google.com/macros/s/AKfycbzjPhXOj7ImOe8Ob8oTgzPasR3R4uHq_Of97OFVZtq6FfOu47-VNL77kCDZYNHvaSfb/exec'};
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C={'Dr':'#7a3e8f','DH':'#0b6f86','AS':'#a8541a','GS':'#3a55a0','受付':'#b03060','保育':'#4a6b1c'},W='日月火水木金土';
+const day=s=>Date.parse(s+'T00:00:00Z');
+const fd=s=>{const d=new Date(day(s));return`${d.getUTCMonth()+1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`};
+const ft=s=>s?`${+s.slice(5,7)}/${+s.slice(8,10)} ${s.slice(11)}`:'';
+let D=null,busy=false;
+const S={side:'staff',tab:{staff:'home',admin:'read'},open:null,pick:false,sort:false,d:{to:['all'],sto:['all'],skind:'form',rem:[5,0]}};
+const left=s=>Math.round((day(s)-day(D.today))/864e5);
+const lt=s=>{const n=left(s);return n>0?`あと${n}日`:n===0?'今日が期限':`${-n}日すぎています`};
+const P=i=>D.people.find(p=>p.id===i)||{id:i,name:'名簿にいない人',role:'',nick:''},nm=i=>(P(i).role+' '+P(i).name).trim();
+const who=(to,from)=>D.people.filter(p=>!p.off&&p.id!==from&&(to.includes('all')||to.includes(p.role)||to.includes(p.id)));
+const tl=to=>to.map(t=>t==='all'?'全員':D.roles.includes(t)?t:P(t).name).join('・');
+const got=x=>x.read||x.done,all=x=>x.ids.map(P).filter(p=>!p.off||got(x)[p.id]),yet=x=>all(x).filter(p=>!got(x)[p.id]);
+const av=p=>`<span class="av" style="background:${C[p.role]||'#53666d'}">${E((p.name||'？')[0])}</span>`;
+const row=(p,r='',s)=>`<div class="row">${av(p)}<div>${E(p.role)} <b>${E(p.name)}</b><small>${s??(p.linked?'LINEでの名前：'+E(p.nick):'まだ登録していません')}</small></div>${r}</div>`;
+const bar=(a,b)=>`<div class="bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
+const chips=(k,from)=>{const to=S.d[k];return`<div class="chips">${['all',...D.roles.filter(r=>D.people.some(p=>!p.off&&p.role===r))].map(r=>`<button type="button" data-a="to:${k}:${r}" aria-pressed="${to.includes(r)}">${r==='all'?'全員':r}</button>`).join('')}<button type="button" data-a="pick" aria-expanded="${S.pick}">個人を選ぶ</button></div>${S.pick?`<div class="chips">${D.people.filter(p=>!p.off&&p.id!==from).map(p=>`<button type="button" data-a="to:${k}:${p.id}" aria-pressed="${to.includes(p.id)}">${E(p.name)}</button>`).join('')}</div>`:''}<p class="sub">対象の人：${who(to,from).length}人（まとめて何種類でも選べます）</p>`};
+const inp=(id,l,x='')=>`<label for="${id}">${l}</label><input id="${id}" value="${E(S.d[id])}" ${x}>`;
+const card=(n,b)=>`<article class="item"><span class="tag">${E(tl(n.to))} 宛</span><h4>${E(n.title)}</h4><p>${E(n.body)}</p><p class="sub">${E(nm(n.from))}　${ft(n.at)}</p>${b}</article>`;
+const V={staff:{
+home(){const m=D.me,mine=D.notes.filter(n=>n.ids.includes(m)),a=mine.filter(n=>!n.read[m]),b=mine.filter(n=>n.read[m]),q=D.subs.filter(s=>s.ids.includes(m)&&(!s.done[m]||left(s.due)>=-7)).sort((x,y)=>!!x.done[m]-!!y.done[m]||x.due.localeCompare(y.due)),sent=D.notes.filter(n=>n.from===m);
+return`<div class="me">${av(P(m))}<span>${E(nm(m))} さん</span><button class="li" data-a="reload">更新</button></div>
+<h2>${a.length?`まだ確認していない共有が${a.length}件`:'共有はすべて確認ずみです'}</h2>${a.map(n=>card(n,`<button class="go" data-a="read:${n.id}">確認しました</button>`)).join('')}
+<h3>提出するもの</h3>${q.map(s=>{const d=s.done[m];return`<article class="item"><span class="tag ${!d&&left(s.due)<=5?'ng':''}">${d?'提出ずみ':lt(s.due)}</span><span class="tag">${s.kind==='form'?'フォーム':'書面'}</span><h4>${E(s.title)}</h4><p class="sub">期限：${fd(s.due)}</p>${d?`<p class="done">${ft(d)} に提出しました</p>`:s.kind==='form'?`<button class="go" data-a="form:${s.id}">フォームに答える</button><p class="sub" style="margin:8px 0 0">答えたあと、1分ほどで提出ずみに変わります。</p>`:'<p>用紙を出してください。受け取った管理者がチェックします。</p>'}</article>`}).join('')||'<p class="sub">今はありません。</p>'}
+${b.length?`<h3>確認ずみの共有</h3>${b.map(n=>card(n,`<p class="done">${ft(n.read[m])} に確認しました</p>`)).join('')}`:''}${sent.length?`<h3>自分が送った共有</h3>${sent.map(n=>card(n,'')).join('')}`:''}`},
+send(){return`<h2>共有事項を送る</h2><label>だれに送りますか</label>${chips('to',D.me)}${inp('title','題名','maxlength="60" placeholder="例：1月の休診日の変更"')}<label for="text">内容</label><textarea id="text" maxlength="3000">${E(S.d.text)}</textarea><p class="sub">グループには宛先と題名が流れ、全員に見えます。内容を読めるのは宛先の人と管理者です。</p><button class="go" data-a="post">グループに送る</button>`},
+book(){return`<h2>スタッフ名簿</h2><p class="sub">LINEでの名前から、だれなのかを調べられます。</p><label for="q">さがす</label><input id="q" value="${E(S.d.q)}" placeholder="名前・職種・LINEでの名前"><div id="hits">${hits()}</div>`}},
+admin:{
+read(){return`<h2>共有事項の確認</h2>${D.notes.map(n=>{const a=all(n).length,y=yet(n).length;return`<article class="item"><span class="tag">${E(tl(n.to))} 宛</span><span class="tag ${y?'ng':''}">${y?`まだ ${y}人`:'全員が確認ずみ'}</span><h4>${E(n.title)}</h4>${bar(a-y,a)}<p class="sub">${a}人のうち${a-y}人が確認　${E(nm(n.from))}　${ft(n.at)}</p><button class="li" data-a="open:n:${n.id}">だれが確認したか見る</button></article>`}).join('')||'<p>まだ共有はありません。</p>'}`},
+sub(){return`<h2>提出物</h2><button class="go" data-a="open:new" style="margin-bottom:14px">提出物を新しく作る</button>${D.subs.slice().sort((x,y)=>(left(x.due)<0)-(left(y.due)<0)||x.due.localeCompare(y.due)).map(s=>{const a=all(s).length,Y=yet(s),y=Y.length;return`<article class="item"><span class="tag ${y&&left(s.due)<=5?'ng':''}">${lt(s.due)}</span><span class="tag">${s.kind==='form'?'フォーム':'書面'}</span><h4>${E(s.title)}</h4>${bar(a-y,a)}<p class="sub">期限：${fd(s.due)}　${a}人のうち${a-y}人が提出</p>${y?`<p>まだの人：${Y.map(p=>E(p.name)).join('、')}</p>`:'<p class="done">全員が提出ずみです</p>'}<button class="li" data-a="open:s:${s.id}">くわしく見る</button></article>`}).join('')||'<p>まだ提出物はありません。</p>'}`},
+rec(){const sc=r=>r.marks.filter(c=>c==='○').length,cnt=r=>r.marks.filter(c=>c!=='－').length,bad=r=>cnt(r)-sc(r),L=D.rec.rows.slice();if(S.sort)L.sort((a,b)=>bad(b)-bad(a));
+return`<h2>毎月の提出の記録</h2><p class="sub">○ すべて期限内　△ 遅れた物がある　× 出していない物がある　－ 対象なし</p><div class="chips"><button data-a="sort" aria-pressed="${S.sort}">守れていない人を上にする</button></div><table><thead><tr><th>名前</th>${D.rec.months.map(m=>`<th>${+m.slice(5)}月</th>`).join('')}<th>守れた月</th></tr></thead><tbody>${L.map(r=>`<tr><td><b>${E(P(r.id).name)}</b><small>${E(P(r.id).role)}</small></td>${r.marks.map(c=>`<td class="${c==='×'?'x':c==='△'?'t':''}">${c}</td>`).join('')}<td><b>${sc(r)}</b>/${cnt(r)}</td></tr>`).join('')}</tbody></table><p></p><p class="sub">期限が過ぎた提出物だけを数えます。この画面は管理者だけに見えます。</p>`},
+book(){return`<h2>名簿の管理</h2><p class="sub">お休み中の人は、確認や提出の対象から外れます。</p>${D.people.map(p=>`<div class="item">${row(p)}<div style="display:flex;gap:14px;align-items:center;margin-top:8px"><select id="r-${p.id}" data-a="role:${p.id}" aria-label="${E(p.name)}の職種" style="flex:1">${D.roles.map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select><label class="ck" style="flex:none"><input type="checkbox" id="o-${p.id}" data-a="off:${p.id}" ${p.off?'checked':''}>お休み中</label></div>${p.linked&&p.id!==D.me?`<button class="li" style="margin-top:8px" data-a="unlink:${p.id}">${S.sure===p.id?'もう一度押すと、登録を外します':'名前の選び間違いを直す'}</button>`:''}</div>`).join('')}<h3>スタッフを足す</h3>${inp('name','フルネーム（名字と名前の間を空ける）','maxlength="30"')}<label for="role">職種</label><select id="role">${D.roles.map(r=>`<option ${r===(S.d.role||D.roles[0])?'selected':''}>${r}</option>`).join('')}</select><p></p><button class="go" data-a="add">名簿に足す</button>`}}};
+const hits=()=>{const q=(S.d.q||'').toLowerCase();return D.people.filter(p=>(p.name+p.role+p.nick).toLowerCase().includes(q)).map(p=>row(p)).join('')||'<p>見つかりませんでした。</p>'};
+const back='<button class="li" data-a="open:" style="margin-bottom:12px">もどる</button>';
+const O={
+n(i){const n=D.notes.find(x=>x.id===i),y=yet(n),d=all(n).filter(p=>n.read[p.id]);return`${back}${card(n,'')}<h3>まだの人（${y.length}人）</h3>${y.map(p=>row(p)).join('')||'<p class="done">全員が確認ずみです</p>'}${y.length?`<p></p><button class="go" data-a="again:${i}">まだの人の名前をグループに流す</button>`:''}<h3>確認した人（${d.length}人）</h3>${d.map(p=>row(p,'',ft(n.read[p.id])+' に確認')).join('')}`},
+s(i){const s=D.subs.find(x=>x.id===i),y=yet(s);return`${back}<h2>${E(s.title)}</h2><p><span class="tag">${s.kind==='form'?'フォーム':'書面'}</span>期限：${fd(s.due)}　<b>${lt(s.due)}</b></p><p class="sub">自動のお知らせ：${s.rem.length?s.rem.map(r=>r?r+'日前':'当日').join('と')+'の朝9時から10時ごろ':'なし'}</p>${y.length?`<button class="go" data-a="remind:${i}">まだの人の名前を今グループに流す</button>`:'<p class="done">全員が提出ずみです</p>'}${s.odd.length?`<h3>だれの回答か分からなかったもの</h3><p>${s.odd.map(E).join('、')}</p>`:''}<h3>提出の状況</h3><p class="sub">${s.kind==='form'?'フォームに答えると、自動で提出ずみになります。':'用紙を受け取ったら、チェックを付けてください。'}</p>${all(s).sort((a,b)=>!!s.done[a.id]-!!s.done[b.id]).map(p=>row(p,s.kind==='paper'?`<input type="checkbox" id="c-${p.id}" data-a="paper:${i}:${p.id}" aria-label="${E(p.name)}から受け取った" ${s.done[p.id]?'checked':''}>`:'',s.done[p.id]?ft(s.done[p.id])+' に提出':'<span class="tag ng">まだ</span>')).join('')}`},
+new:()=>`${back}<h2>提出物を作る</h2>${inp('stitle','題名','maxlength="60" placeholder="例：有給の希望"')}<label>出し方</label><div class="chips">${[['form','Googleフォーム'],['paper','書面']].map(([k,l])=>`<button data-a="skind:${k}" aria-pressed="${S.d.skind===k}">${l}</button>`).join('')}</div>${S.d.skind==='form'?`${inp('surl','フォームの編集画面のURL','inputmode="url"')}<p class="sub" style="margin-top:6px">フォームには「名前」の質問を入れておいてください。</p><button class="li" data-a="testform">テスト用のフォームを用意する</button>`:''}${inp('sdue','期限',`type="date" min="${D.today}"`)}<label>まだの人の名前を流す日</label><div class="chips">${[[5,'5日前'],[3,'3日前'],[1,'前日'],[0,'当日']].map(([n,l])=>`<button data-a="rem:${n}" aria-pressed="${S.d.rem.includes(n)}">${l}</button>`).join('')}</div><label>だれが出しますか</label>${chips('sto')}<button class="go" data-a="mk">作る</button>`};
+const T={staff:[['home','ホーム'],['send','共有する'],['book','名簿']],admin:[['read','共有の確認'],['sub','提出物'],['rec','毎月の記録'],['book','名簿']]};
+const plain=(h,p)=>{$('seg').hidden=true;$('nav').innerHTML='';$('page').innerHTML=`<h2>${E(h)}</h2>${p}`};
+const draw=top=>{if(!D)return;if(D.need){plain('あなたの名前を選んでください','<p>最初の1回だけです。次からは自動で自分の画面が開きます。</p>'+(D.people.map(p=>row(p,`<button class="li" data-a="claim:${p.id}" aria-label="${E(p.name)}を選ぶ">${S.sure===p.id?'本人です':'選ぶ'}</button>`,S.sure===p.id?'もう一度押すと決まります':'')).join('')||'<p>選べる名前がありません。管理者に伝えてください。</p>'));return}
+const k=document.activeElement?.id,A=D.admin;if(!A)S.side='staff';$('seg').hidden=!A;$('seg').innerHTML=[['staff','スタッフ用'],['admin','管理者用']].map(([v,l])=>`<button data-a="side:${v}" aria-pressed="${S.side===v}">${l}</button>`).join('');
+const o=S.open;$('page').innerHTML=o?O[o[0]](o[1]):V[S.side][S.tab[S.side]]();
+$('nav').innerHTML=T[S.side].map(([v,l])=>`<button data-a="tab:${v}" ${S.tab[S.side]===v?'aria-current="page"':''}>${l}</button>`).join('');
+if(top)$('page').scrollTop=0;if(k)$(k)?.focus({preventScroll:true})};
+let tm;const say=t=>{$('toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('toast').textContent='',4000)};
+const call=async(a,x={},done)=>{if(busy)return;busy=true;$('busy').hidden=false;try{
+const r=await(await fetch(CFG.api,{method:'POST',body:JSON.stringify({...x,a,t:liff.getIDToken()})})).json();
+if(!r.ok){if(r.relogin&&!sessionStorage.getItem('re')){sessionStorage.setItem('re','1');liff.logout();liff.login({redirectUri:location.href.split('?')[0]});return}throw Object.assign(new Error(r.err),{told:1})}
+sessionStorage.removeItem('re');const{ok,only,...d}=r;if(!only)D=d;if(done)say(done);if(!only)draw();return r}
+catch(e){const m=e.told?e.message:'つながりませんでした。電波を確かめて、もう一度お試しください';if(D){say(m);draw()}else plain('開けませんでした',`<p>${E(m)}</p>`)}finally{busy=false;$('busy').hidden=true}};
+const A={
+side(v){S.side=v;S.open=null;S.sure=null;draw(1)},tab(v){S.tab[S.side]=v;S.open=null;S.pick=false;S.sure=null;draw(1)},open(...a){S.open=a[0]?a:null;S.pick=false;draw(1)},pick(){S.pick=!S.pick;draw()},sort(){S.sort=!S.sort;draw()},reload(){call('')},
+claim(i){if(S.sure!==i){S.sure=i;return draw()}S.sure=null;call('claim',{id:i},'登録しました')},
+to(k,v){let a=S.d[k];if(v==='all')a=['all'];else{a=a.filter(x=>x!=='all');a=a.includes(v)?a.filter(x=>x!==v):[...a,v]}S.d[k]=a;draw()},
+skind(v){S.d.skind=v;draw()},rem(n){n=+n;const a=S.d.rem;S.d.rem=a.includes(n)?a.filter(x=>x!==n):[...a,n];draw()},
+read(i){call('read',{id:i},'確認した記録を残しました')},
+async post(){const d=S.d,r=await call('post',{to:d.to,title:d.title,body:d.text});if(!r)return;d.title=d.text='';d.to=['all'];S.pick=false;S.tab.staff='home';draw(1);
+// グループから開いているときは本人の投稿として流し、それ以外は公式アカウントから流す
+try{if(liff.getContext()?.type!=='group')throw 0;await liff.sendMessages([r.card]);say('グループに送りました')}catch{await call('announce',{id:r.posted},'グループに送りました')}},
+async form(i){const r=await call('form',{id:i});if(r)liff.openWindow({url:r.url,external:false})},
+again(i){call('again',{id:i},'グループに流しました')},remind(i){call('remind',{id:i},'グループに流しました')},paper(i,p){call('paper',{id:i,pid:p},'記録しました')},
+role(i,v){call('person',{id:i,role:v},'職種を変えました')},off(i){call('person',{id:i,off:!P(i).off},'変えました')},unlink(i){if(S.sure!==i){S.sure=i;return draw()}S.sure=null;call('person',{id:i,unlink:true},'登録を外しました。本人がもう一度選べます')},
+async add(){if(await call('addperson',{name:S.d.name,role:S.d.role||D.roles[0]},'名簿に足しました')){S.d.name='';draw()}},
+async testform(){const r=await call('testform');if(r){S.d.surl=r.url;S.d.stitle=S.d.stitle||'お試しアンケート';draw();say('テスト用のフォームを用意しました')}},
+async mk(){const d=S.d,r=await call('mksub',{title:d.stitle,kind:d.skind,furl:d.surl,due:d.sdue,rem:d.rem,to:d.sto});if(!r)return;d.stitle=d.sdue=d.surl='';d.sto=['all'];S.open=['s',r.made];S.pick=false;draw(1);say('提出物を作りました')}};
+const run=(b,...v)=>{const[f,...a]=b.dataset.a.split(':');A[f](...a,...v)};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)run(b)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a)t.tagName==='SELECT'?run(t,t.value):run(t);else if(t.id)S.d[t.id]=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.a||!t.id)return;S.d[t.id]=t.value;if(t.id==='q')$('hits').innerHTML=hits()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!S.open&&S.tab[S.side]!=='send')call('')});
+liff.init({liffId:CFG.liff,withLoginOnExternalBrowser:true}).then(()=>{if(liff.isLoggedIn())return call('')}).catch(e=>{console.error(e);$('busy').hidden=true;plain('開けませんでした','<p>LINEのグループにあるボタンから開き直してください。</p>')});
+}</script></body></html>

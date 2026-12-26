@@ -142,5 +142,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a)t.tagName==='SELECT'?run(t,t.value):run(t);else if(t.id)S.d[t.id]=t.value});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.a||!t.id)return;S.d[t.id]=t.value;if(t.id==='q')$('hits').innerHTML=hits()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!S.open&&S.tab[S.side]!=='send')call('')});
-liff.init({liffId:CFG.liff,withLoginOnExternalBrowser:true}).then(()=>{if(liff.isLoggedIn())return call('')}).catch(e=>{console.error(e);$('busy').hidden=true;plain('開けませんでした','<p>LINEのグループにあるボタンから開き直してください。</p>')});
+liff.init({liffId:CFG.liff,withLoginOnExternalBrowser:true}).then(()=>{const t=new URLSearchParams(location.search).get('tab');if(T.staff.some(([v])=>v===t))S.tab.staff=t;if(liff.isLoggedIn())return call('')}).catch(e=>{console.error(e);$('busy').hidden=true;plain('開けませんでした','<p>LINEのグループにあるボタンから開き直してください。</p>')});
 }</script></body></html>
